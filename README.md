@@ -31,7 +31,8 @@ ai_cloud_deployment/
 ├── blueprints.py    Service/CI/observability definitions per workload pattern
 ├── generator.py       Dockerfile, compose and CI workflow generation
 ├── planner.py           Target recommendations, checklists, environment matrix
-└── cli.py                Command-line entry point
+├── web.py                   Local web UI over generation + planning (optional [web] extra)
+└── cli.py                       Command-line entry point
 ```
 
 ## Install
@@ -51,9 +52,25 @@ pip install -e ".[dev]"
 ```
 
 No runtime dependencies. PyYAML is a dev-only dependency, used by the test
-suite to verify generated YAML actually parses.
+suite to verify generated YAML actually parses. Add `[web]` to the extras
+above (e.g. `.[dev,web]`) for the local web UI covered below.
 
 ## Usage
+
+### Web UI
+
+```bash
+ai-cloud-deployment serve
+```
+
+Opens `http://127.0.0.1:8000`: generate a real Dockerfile,
+docker-compose stack, and CI workflow for any blueprint (tabbed view),
+get a recommended blueprint/target for a given workload and budget,
+and browse the target comparison table, environment matrix, and
+rollout checklists — all the same functions the CLI already exposed.
+Single-user local tool: no login, no persistence beyond the process.
+
+### CLI
 
 ```bash
 ai-cloud-deployment recommend --workload rag --budget free
@@ -127,7 +144,7 @@ ordering directly.
 ## Development
 
 ```bash
-pytest                    # 29 tests, no network required
+pytest                    # 37 tests, no network required
 ruff check src tests
 mypy                      # strict
 ```

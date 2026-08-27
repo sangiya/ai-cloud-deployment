@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Sequence
 
 from .blueprints import BLUEPRINTS, TARGETS
@@ -52,6 +53,12 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="print the generated files instead of writing them",
     )
+
+    serve_cmd = subcommands.add_parser(
+        "serve", help="run the local web UI (requires the [web] extra)"
+    )
+    serve_cmd.add_argument("--host", default="127.0.0.1")
+    serve_cmd.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -135,6 +142,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         written = write_bundle(bundle, args.out)
         for path in written:
             print(f"wrote {path}")
+        return 0
+
+    if args.command == "serve":
+        try:
+            import uvicorn
+
+            from .web import create_app
+        except ImportError:
+            print(
+                "the web UI needs the [web] extra: pip install 'ai-cloud-deployment[web]'",
+                file=sys.stderr,
+            )
+            return 1
+        uvicorn.run(create_app(), host=args.host, port=args.port)
         return 0
 
     return 0
